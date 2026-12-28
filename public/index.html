@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Gokart</title>
+<meta name="claude:search" content="Gokartspel i 3D på riktiga svenska banor: Gelleråsen, Mantorp Park, Kalmar och Örebro. Kör mot datorförare eller med upp till tolv spelare online. Hyrkart eller racerkart, tävling eller fri körning mot klockan.">
+<meta property="og:title" content="Gokart"><meta property="og:image" content="/assets/dela.jpg"><meta property="og:description" content="Kör gokart på Gelleråsen, Mantorp, Kalmar och Örebro. Mot bottar eller polarna.">
+<link rel="icon" href="assets/ikon.svg"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="Banan"></canvas>
+<div id="load"><h1>Gokart</h1><p id="ltxt">Värmer däcken…</p><div class="bar"><i id="lb"></i></div></div>
+<section id="menu" hidden>
+  <header><h1>Gokart</h1><p>Gelleråsen, Mantorp, Kalmar och Örebro</p></header>
+  <div id="home">
+    <div class="rad"><label class="f">Ditt namn<input id="name" maxlength="14" autocomplete="off" placeholder="Skriv ditt namn"></label><label class="f num">Nummer<input id="num" inputmode="numeric" maxlength="2" autocomplete="off"></label></div>
+    <div class="f">Kartens färg<div class="farg" id="fk"></div></div>
+    <div class="f">Hjälm<div class="farg" id="fh"></div></div>
+    <button id="bsolo" class="go">Kör själv eller mot bottar</button>
+    <button id="bonline">Skapa race online</button>
+    <form id="fjoin"><input id="code" maxlength="5" placeholder="Kod från en polare" aria-label="Kod" autocomplete="off"><button>Gå med</button></form>
+    <p id="msg" role="status"></p>
+    <p class="fine">Banornas form, bredd, skog och höjder följer verkligheten så nära kartorna räcker. Hemgjort spel utan koppling till banorna. Kartdata: © OpenStreetMaps bidragsgivare. Höjder: Terrain Tiles.</p>
+  </div>
+  <div id="lobby" hidden>
+    <div id="inv"><span>Bjud in polarna</span><b id="lcode"></b><button id="bcopy">Kopiera länk</button></div>
+    <div id="banor"></div>
+    <p id="bom"></p>
+    <div class="f">Kart<div class="seg" id="skl"></div></div>
+    <div class="rad"><div class="f">Varv<div class="steg" id="svarv"><button data-d="-1" aria-label="Färre varv">−</button><b></b><button data-d="1" aria-label="Fler varv">+</button></div></div><div class="f">Bottar<div class="steg" id="sbot"><button data-d="-1" aria-label="Färre bottar">−</button><b></b><button data-d="1" aria-label="Fler bottar">+</button></div></div></div>
+    <div class="rad"><div class="f">Bottarnas nivå<div class="seg" id="sniva"></div></div><div class="f">Körriktning<div class="seg" id="srev"></div></div></div>
+    <ul id="plist"></ul>
+    <p id="vant"></p>
+    <button id="bstart" class="go">Till start</button><button id="bleave" class="text">Tillbaka</button>
+  </div>
+</section>
+<div id="hud" hidden>
+  <div id="pos"><b id="hp"></b><span id="hn"></span></div>
+  <div id="tid"><div id="hv"></div><div id="ht">0:00.0</div><div id="hb"></div></div>
+  <ol id="lista"></ol>
+  <canvas id="karta" width="300" height="300"></canvas>
+  <div id="matare"><svg viewBox="0 0 200 120" aria-hidden="true"><path class="s0" d="M20 110A80 80 0 0 1 180 110"/><path class="s1" id="ma" d="M20 110A80 80 0 0 1 180 110"/></svg><b id="mf">0</b><span>km/h</span></div>
+  <div id="lampor" hidden><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="stor" role="status"></div><div id="flik"></div><div id="kurva"></div>
+  <div id="knappar"><button id="kpaus" aria-label="Meny">Meny</button><button id="kkam" aria-label="Byt kamera">Kamera</button></div>
+  <form id="chat"><div id="cl"></div><input id="ci" maxlength="140" placeholder="Skriv till de andra" aria-label="Chatta" autocomplete="off"></form>
+  <div id="touch" hidden><div id="tst"><button data-k="v" aria-label="Sväng vänster"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><button data-k="h" aria-label="Sväng höger"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div><div id="tga"><button data-k="b">Broms</button><button data-k="g">Gas</button></div></div>
+</div>
+<div id="res" class="ark" hidden></div>
+<div id="paus" class="ark" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
