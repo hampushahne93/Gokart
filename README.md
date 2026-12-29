@@ -2,7 +2,7 @@
 
 Gokart och bilar i 3D på riktiga banor: Gelleråsen, Mantorp Park, Rudskogen, Linköping, Kalmar och Örebro. Kör mot bottar, mot klockan eller med upp till tolv spelare online.
 
-Tio bilar går att trimma i garaget: drivning fram, bak eller på alla hjul, effekt, fjädring, däck, diffspärr, bromsar och mycket mer. Bilarna och deras namn är påhittade.
+Elva bilar går att trimma i garaget: drivning fram, bak eller på alla hjul, effekt, fjädring, däck, diffspärr, bromsar och mycket mer. Bilarna och deras namn är påhittade.
 
 ## Lägg ut på Render
 - Web Service, språk **Node**

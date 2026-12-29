@@ -8,10 +8,13 @@ export function bilsteg(k, inp, K, dt, yta, YTA) {
   const C = k.kl, Y = YTA[k.yta = yta], m = C.m, g = 9.81; k.gas += cl(inp.gas - k.gas, -10 * dt, 7 * dt); k.br += cl(inp.br - k.br, -12 * dt, 9 * dt); const sp = k.fard = hypot(k.u, k.v);
   // ratten
   const bak = sp > 3.5 ? cl(atan2(k.v - C.b * k.r, max(3.5, k.u)), -1.1, 1.1) : 0; if (inp.ang != null) k.st += cl(cl(inp.ang, -C.lock, C.lock) - k.st, -6 * dt, 6 * dt);
+  else if (C.glid && (inp.hjalp ?? 1) > .05) { // sladdstyrning: ratten väljer vinkel, framhjulen följer färdriktningen och håller den
+    const be = sp > 3 ? atan2(k.v, max(3, k.u)) : 0, fram = sp > 3 ? atan2(k.v + C.a * k.r, max(3, k.u)) : 0, hj = inp.hjalp ?? 1, gl = C.glid * min(1, .35 + k.gas), mot = inp.st * be > 0, lost = cl((abs(be) - .07) / .13, 0, 1) * cl((sp - 4) / 4, 0, 1), dr = k.drift = lost * lost * (3 - 2 * lost);
+    const mb = -inp.st * gl * (mot ? .55 : 1), li = maxut(k) * (inp.analog ? 1.25 : 1) * (1 + C.ins * k.gas), van = inp.st * li, gli = fram + C.kbe * (be - mb) - C.kr_ * (k.r - k.lat / max(6, sp)), mal = cl(van + (gli - van) * dr * hj, -C.lock, C.lock), h = (inp.analog ? 7 : 2.5 * (inp.kans ?? 1) + dr * 4.5) * dt * (abs(mal) < abs(k.st) || mal * k.st < 0 ? 1.8 : 1); k.st += cl(mal - k.st, -h, h); }
   else { const vill = inp.st * bak < 0 && k.gas > .4 ? abs(inp.st) * C.glid : 0, fri = .07 + vill, q = cl((abs(bak) - fri) / .16, 0, 1), ov = bak * q * q * (3 - 2 * q) * (inp.hjalp ?? 1) * (inp.analog ? .7 : 1.0), li = maxut(k) * (inp.analog ? 1.25 : 1), mal = cl(inp.st * li + ov, -C.lock, C.lock), h = (inp.analog ? 6 : 2.3 * (inp.kans ?? 1) + abs(ov) * 5) * dt * (abs(mal) < abs(k.st) || mal * k.st < 0 ? 1.8 : 1); k.st += cl(mal - k.st, -h, h); }
   // växellåda: automat eller egna växlingar
   const drivh = C.and === 0 ? k.wf : C.and === 1 ? k.wb : k.wf * (1 - C.and) + k.wb * C.and; let x = abs(drivh) / C.vr[k.vx]; k.vt = max(0, k.vt - dt); const upp = inp.upp && !k.up0, ner = inp.ner && !k.ne0; k.up0 = inp.upp; k.ne0 = inp.ner;
-  if (C.aut || inp.ang != null) { if (k.vt <= 0) { if (k.vx < C.nv && x > (k.gas > .5 ? .965 : .62) && k.br < .1) { k.vx++; k.vt = C.vxt; } else if (k.vx > 1 && abs(k.u) / C.vr[k.vx - 1] < (k.gas > .6 || k.br > .2 ? .74 : .42) && x < .8) { k.vx--; k.vt = C.vxt * .8; } } }
+  if (C.aut || inp.ang != null) { if (k.vt <= 0) { if (k.vx < C.nv && x > (k.gas > .5 ? .965 : .62) && k.br < .1 && !(abs(k.v) > .22 * abs(k.u) && k.u / C.vr[k.vx] < .80)) { k.vx++; k.vt = C.vxt; } else if (k.vx > 1 && abs(k.u) / C.vr[k.vx - 1] < (k.gas > .6 || k.br > .2 ? .74 : .42) && x < .8) { k.vx--; k.vt = C.vxt * .8; } } }
   else if (upp && k.vx < C.nv) { k.vx++; k.vt = .20; } else if (ner && k.vx > 1 && abs(drivh) / C.vr[k.vx - 1] < 1.06) { k.vx--; k.vt = .18; }
   x = abs(drivh) / C.vr[k.vx]; const koppl = k.vx === 1 ? .22 + .30 * k.gas : .16, xe = max(x, koppl), vinkel = k.vt > .08 ? 0 : 1; k.varv += (min(1.02, k.vt > .05 ? min(k.varv, xe) : xe) - k.varv) * min(1, dt * 22);
   const lm = k.gas * cl((xe - .18) / .32, 0, 1); k.lad += (lm - k.lad) * min(1, dt * (lm > k.lad ? 1 / (.12 + C.tur * .75) : 6)); const trk = 1 - min(.62, C.tur * .75) * (1 - k.lad);
@@ -19,7 +22,7 @@ export function bilsteg(k, inp, K, dt, yta, YTA) {
   const broms = back ? 0 : k.br * C.brF, n = 2, h = dt / n, meq = min(240, .13 * (C.red * .105 / C.vr[k.vx]) ** 2), stot = k.yta === 1 ? 1 - .07 * C.styv : k.yta > 1 ? 1 - .10 * C.styv : 1, mu = Y.mu * stot, lut = K ? K.lut?.(k) ?? 0 : 0;
   for (let i = 0; i < n; i++) {
     const u = k.u, cs = cos(k.st), sn = sin(k.st), ned = C.ned * u * u; // laster: fjädringens rörelse avgör hur snabbt vikten flyttar sig
-    const dx = k.pi * m * C.h / C.L, dy = k.ro * m * C.h / C.sp, Ff0 = max(0, m * g * C.b / C.L - dx + ned * .42), Fb0 = max(0, m * g * C.a / C.L + dx + ned * .58), kf = kap(C, Ff0, dy * C.mf) * mu, kb = kap(C, Fb0, dy * (1 - C.mf)) * mu * C.gb;
+    const dx = k.pi * m * C.h / C.L, dy = k.ro * m * C.h / C.sp, Ff0 = max(0, m * g * C.b / C.L - dx + ned * .42), Fb0 = max(0, m * g * C.a / C.L + dx + ned * .58), kf = kap(C, Ff0, dy * C.mf) * mu * C.gf, kb = kap(C, Fb0, dy * (1 - C.mf)) * mu * C.gb;
     const vyf = k.v + C.a * k.r, vyb = k.v - C.b * k.r, uf = u * cs + vyf * sn, lf = -u * sn + vyf * cs;
     // kraftens väg till hjulen
     let Df = drag * (1 - C.and), Db = drag * C.and; if (C.fyr) { const q = cl((k.wb - k.wf) * m * .8, -abs(drag) * .5 - 200, abs(drag) * .5 + 200); Df += q; Db -= q; } if (inp.hb) Db *= .1;
