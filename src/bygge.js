@@ -68,4 +68,4 @@ export function skyltar(K, kurvor) {
   for (let i = 0; i < n; i++) if (abs(K.lk[i]) > .03) { let q = 1; while (q < n && abs(K.lk[(i - q + n) % n]) < .012) q++; if (q * st > 110) for (const a of [100, 50]) { const j = (i - round(a / st) + n) % n; skylt(j, K.k[(i + 3) % n] > 0 ? -1 : 1, 2.6, .8, .8, duk(128, 128, (c, w, h) => { c.fillStyle = '#f4f4f0'; c.fillRect(0, 0, w, h); c.fillStyle = '#111'; c.font = '700 78px Barlow'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(a, w / 2, h / 2 + 5); }), .5); } i += 4; }
   return G;
 }
-const BANN = { gel: 'Gelleråsen', man: 'Mantorp Park', kal: 'Kalmar', ore: 'Örebro' };
+const BANN = { gel: 'Gelleråsen', man: 'Mantorp Park', kal: 'Kalmar', ore: 'Örebro', rud: 'Rudskogen', lin: 'Linköping' };

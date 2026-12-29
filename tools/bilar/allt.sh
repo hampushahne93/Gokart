@@ -1,0 +1,2 @@
+cd /home/claude/modell/bil; G=/home/claude/modell/nt/node_modules/.bin/gltf-transform
+for c in ${1:-nr4 ns4 bjk bjs vgt srs drf prl mul gti}; do python3 ut.py $c 2>&1 | grep "Error\|Trace"; $G weld ut/${c}_ra.glb /tmp/w_$c.glb >/dev/null 2>&1; $G meshopt /tmp/w_$c.glb /home/claude/gokart/public/assets/bil/$c.glb --quantize-position 14 --quantize-color 12 --quantize-normal 10 2>&1 | grep -i error; python3 tumme.py $c 2>&1 | grep -A5 "Error\|Trace"; done

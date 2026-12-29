@@ -6,7 +6,11 @@ export const BANOR = [
   { id: 'manl', karta: 'man', namn: 'Mantorp Park', sub: 'Långa banan', ort: 'Mantorp', langd: 3106, varv: 3, race: 1, om: 'Den stora racerbanan. Full gas länge, sedan sen broms.', kurvor: [[205, 'Startkurvan'], [545, 'Pariserkurvan'], [800, 'Snabba böjen'], [985, 'Chikanen'], [2040, 'Mjölbykurvan'], [2300, 'Krönet'], [2600, 'Hårnålen'], [2895, 'Depåkurvan']] },
   { id: 'mank', karta: 'man', namn: 'Mantorp Park', sub: 'Korta banan', ort: 'Mantorp', langd: 1868, varv: 4, race: 1, om: 'Startkurvan, Parisern och chikanen, sedan direkt tillbaka.', kurvor: [[205, 'Startkurvan'], [545, 'Pariserkurvan'], [800, 'Snabba böjen'], [985, 'Chikanen']] },
   { id: 'gels', karta: 'gel', namn: 'Gelleråsen', sub: 'Stora banan', ort: 'Karlskoga', langd: 2350, varv: 3, race: 1, om: 'Hela Gelleråsen Arena, samma bana som STCC kör.', kurvor: [[460, 'Trösen'], [680, 'Esset'], [1195, 'Ejes kurva'], [1570, 'Hårnålen'], [1790, 'Dubbelknixen'], [2060, 'Depåkurvan']] },
-  { id: 'gelh', karta: 'gel', namn: 'Gelleråsen', sub: 'Hyrkartbanan', ort: 'Karlskoga', langd: 620, varv: 7, race: 0, om: 'Den lilla banan bredvid. Smal och full av kringelkrokar.', kurvor: [] }
+  { id: 'gelh', karta: 'gel', namn: 'Gelleråsen', sub: 'Hyrkartbanan', ort: 'Karlskoga', langd: 620, varv: 7, race: 0, om: 'Den lilla banan bredvid. Smal och full av kringelkrokar.', kurvor: [] },
+  { id: 'rud', karta: 'rud', namn: 'Rudskogen', sub: 'Stora banan', ort: 'Rakkestad', langd: 3254, varv: 3, race: 1, bil: 1, om: 'Norges stora racerbana. Fjorton kurvor och runt 40 meters höjdskillnad.', kurvor: [] },
+  { id: 'rudk', karta: 'rud', namn: 'Rudskogen', sub: 'Gokartbanan', ort: 'Rakkestad', langd: 1191, varv: 5, race: 1, om: 'Kartingbanan mitt på området, med långa svepande kurvor.', kurvor: [] },
+  { id: 'lin', karta: 'lin', namn: 'Linköping', sub: 'Racerbanan, Sviestad', ort: 'Linköping', langd: 2140, varv: 4, race: 1, bil: 1, om: 'Linköpings Motorstadion. En lång raka och ett tvärt esse.', kurvor: [] },
+  { id: 'link', karta: 'lin', namn: 'Linköping', sub: 'Gokartbanan, Sviestad', ort: 'Linköping', langd: 983, varv: 5, race: 0, om: 'Kartbanan innanför racerbanan. Tät och rytmisk.', kurvor: [] }
 ];
 export const BANA = Object.fromEntries(BANOR.map(b => [b.id, b]));
 const { hypot, min, max, floor, abs, round, sqrt } = Math, cl = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -36,7 +40,7 @@ export class Karta {
     for (const S of [L, R]) { const r = []; let s = 0; while (s < n && S[s]) s++; for (let q = 0; q < n; q++) { const i = (s + q) % n; if (!S[i]) continue; const c = [i]; while (S[(i + c.length) % n] && c.length < n) c.push((i + c.length) % n); q += c.length; if (c.length * st < 7) for (const e of c) S[e] = 0; } } this.kL = L; this.kR = R; return [L, R]; }
   bygg(j) {
     const S = []; this.rac = []; this.dack = []; this.hus = j.hus.map(h => { const r = []; for (let i = 0; i < h.length; i += 2) r.push([h[i], -h[i + 1]]); return r; }); const fri = (x, z, m) => { const q = this.near(x, z); return q.d > this.w[q.i] / 2 + m; };
-    for (const r of j.rac) { let c = []; const fl = () => { if (c.length > 1) this.rac.push(c); c = []; }; for (let i = 0; i + 3 < r.length; i += 2) { const ax = r[i], az = -r[i + 1], bx = r[i + 2], bz = -r[i + 3], l = hypot(bx - ax, bz - az), m = max(1, round(l / 4)); for (let q = i ? 1 : 0; q <= m; q++) { const x = ax + (bx - ax) * q / m, z = az + (bz - az) * q / m; if (fri(x, z, 1.6)) c.push([x, z]); else fl(); } } fl(); }
+    for (const r of j.rac) { let c = []; const fl = () => { if (c.length > 1) this.rac.push(c); c = []; }; for (let i = 0; i + 3 < r.length; i += 2) { const ax = r[i], az = -r[i + 1], bx = r[i + 2], bz = -r[i + 3], l = hypot(bx - ax, bz - az), m = max(1, round(l / 4)); for (let q = i ? 1 : 0; q <= m; q++) { const x = ax + (bx - ax) * q / m, z = az + (bz - az) * q / m; if (fri(x, z, 1.6)) { const e = c.at(-1); if (!e || hypot(e[0] - x, e[1] - z) > .4) c.push([x, z]); } else fl(); } } fl(); }
     for (const r of this.rac) for (let i = 1; i < r.length; i++) S.push([...r[i - 1], ...r[i], .18, 0]);
     for (const d of j.dack) { const a = [d[0], -d[1]], b = [d[2], -d[3]]; if (fri(...a, 1.4) && fri(...b, 1.4) && fri((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 1.4)) { this.dack.push([...a, ...b]); S.push([...a, ...b, .42, 1]); } }
     // däckbarriärer på utsidan av de tvära kurvorna
@@ -48,5 +52,5 @@ export class Karta {
   }
   hinder(x, z) { return this.grid.get(floor(x / 8) * 4096 + floor(z / 8)); }
   // startplats nummer p bakom linjen
-  start(p) { const st = this.len / this.n, back = (4 + p * 4.2) / st, i = ((round(this.n - back) % this.n) + this.n) % this.n, sd = (p % 2 ? -1 : 1) * min(1.9, this.w[i] * .22); return { i, x: this.x[i] + this.tz[i] * sd, z: this.z[i] - this.tx[i] * sd, yaw: Math.atan2(this.tx[i], this.tz[i]) }; }
+  start(p, bil) { const st = this.len / this.n, back = (bil ? 5 + p * 5.6 : 4 + p * 4.2) / st, i = ((round(this.n - back) % this.n) + this.n) % this.n, sd = (p % 2 ? -1 : 1) * min(bil ? 2.6 : 1.9, this.w[i] * .22); return { i, x: this.x[i] + this.tz[i] * sd, z: this.z[i] - this.tx[i] * sd, yaw: Math.atan2(this.tx[i], this.tz[i]) }; }
 }
