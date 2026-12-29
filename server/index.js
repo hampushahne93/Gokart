@@ -1,7 +1,7 @@
 import http from 'http'; import fs from 'fs'; import path from 'path'; import zlib from 'zlib'; import { fileURLToPath } from 'url';
 import { WebSocketServer } from 'ws'; import { Room } from '../src/room.js'; import { BANOR } from '../src/karta.js';
 const PUB = path.join(path.dirname(fileURLToPath(import.meta.url)), '../public');
-const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.hdr': 'application/octet-stream' };
+const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.hdr': 'application/octet-stream' };
 const cache = new Map(), KART = Object.fromEntries([...new Set(BANOR.map(b => b.karta))].map(k => [k, JSON.parse(fs.readFileSync(path.join(PUB, 'bana', k + '.json')))])), hamta = async k => KART[k];
 function load(f) { const st = fs.statSync(f); let c = cache.get(f); if (c && c.m === st.mtimeMs) return c; const raw = fs.readFileSync(f), ext = path.extname(f); c = { m: st.mtimeMs, raw, type: TYPE[ext] || 'application/octet-stream', tag: `"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"` }; if (['.html', '.js', '.css', '.svg', '.glb', '.json', '.hdr'].includes(ext)) c.gz = zlib.gzipSync(raw); cache.set(f, c); return c; }
 const server = http.createServer((q, r) => {

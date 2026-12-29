@@ -6,6 +6,7 @@
 <title>Gokart</title>
 <meta name="claude:search" content="Gokartspel i 3D på riktiga svenska banor: Gelleråsen, Mantorp Park, Rudskogen, Linköping, Kalmar och Örebro. Kör gokart eller någon av elva bilar som går att trimma: drivning, hästkrafter, fjädring och mycket mer. Mot datorförare eller upp till tolv spelare online, tävling eller fri körning mot klockan.">
 <meta property="og:title" content="Gokart"><meta property="og:image" content="/assets/dela.jpg"><meta property="og:description" content="Kör gokart eller trimmade bilar på Gelleråsen, Mantorp, Rudskogen, Linköping, Kalmar och Örebro. Mot bottar eller polarna.">
+<meta name="theme-color" content="#0e1113"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Gokart"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="assets/ikon180.png">
 <link rel="icon" href="assets/ikon.svg"><link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -45,12 +46,14 @@
   <div id="matare"><svg viewBox="0 0 200 120" aria-hidden="true"><path class="s0" d="M20 110A80 80 0 0 1 180 110"/><path class="s1" id="ma" d="M20 110A80 80 0 0 1 180 110"/></svg><b id="mf">0</b><span>km/h</span><em id="mg" hidden></em></div>
   <div id="lampor" hidden><i></i><i></i><i></i><i></i><i></i></div>
   <div id="stor" role="status"></div><div id="flik"></div><div id="kurva"></div>
-  <div id="knappar"><button id="kpaus" aria-label="Meny">Meny</button><button id="kkam" aria-label="Byt kamera">Kamera</button><button id="hinst">Inställningar</button></div>
+  <div id="knappar"><button id="kpaus" aria-label="Meny">Meny</button><button id="kkam" aria-label="Byt kamera">Kamera</button><button id="hinst">Inställningar</button><button id="hhel" class="hel" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ut" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="in" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div>
   <form id="chat"><div id="cl"></div><input id="ci" maxlength="140" placeholder="Skriv till de andra" aria-label="Chatta" autocomplete="off"></form>
   <div id="touch" hidden><div id="tst"><button data-k="v" aria-label="Sväng vänster"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><button data-k="h" aria-label="Sväng höger"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div><div id="tga"><button data-k="hb" id="thb" hidden>Hand&shy;broms</button><button data-k="b">Broms</button><button data-k="g">Gas</button></div></div>
 </div>
 <div id="res" class="ark" hidden></div>
 <div id="paus" class="ark" hidden></div>
+<button id="khel" class="hel" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ut" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="in" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg><span>Helskärm</span></button>
+<div id="heltips" class="ark" role="dialog" aria-label="Helskärm" hidden><h2>Helskärm på iPhone</h2><ol><li>Tryck på dela-knappen i Safari.</li><li>Välj <b>Lägg till på hemskärmen</b>.</li><li>Öppna spelet från den nya ikonen och vänd mobilen på sidan.</li></ol><p class="tips">Safari låter inte webbsidor fylla skärmen på annat sätt. Kör du online behöver du skriva in koden igen.</p><button class="go">Okej</button></div>
 <button id="kinst" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg>Inställningar</button>
 <div id="gar" class="ark" role="dialog" aria-label="Garage" hidden></div>
 <div id="inst" class="ark" role="dialog" aria-label="Inställningar" hidden></div>
