@@ -1,4 +1,4 @@
-// Spöket: ditt snabbaste varv som en genomskinlig, lysande bil. Först ritas bara djupet, sedan ytan, så att man ser formen och inte allt som finns inuti
+// Spöket: det snabbaste varvet som en genomskinlig, lysande bil. Först ritas bara djupet, sedan ytan, så att man ser formen och inte allt som finns inuti
 import * as T from 'three';
 const { max, min, hypot, PI } = Math, wr = a => { a = (a + PI) % (2 * PI); return a < 0 ? a + PI : a - PI; }, mjuk = (a, b, x) => { x = max(0, min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 const VS = `#include <common>
@@ -37,7 +37,7 @@ export class Spoke {
     for (const o of alla) { o.castShadow = o.receiveShadow = false; if (o === d.sk) { o.visible = false; o.material = new T.MeshBasicMaterial({ visible: false }); continue; } const m = o.material, glas = o.renderOrder === 5 || o.renderOrder === 6 || m.transmission > 0; o.material = gor(m, glas, false); o.renderOrder = glas ? 42 : 41; if (glas) continue; const z = o.isSkinnedMesh ? new T.SkinnedMesh(o.geometry, gor(m, false, true)) : new T.Mesh(o.geometry, gor(m, false, true)); if (o.isSkinnedMesh) z.bind(o.skeleton, o.bindMatrix); z.frustumCulled = o.frustumCulled; z.renderOrder = 40; o.add(z); }
     const c = this.c = document.createElement('canvas'); c.width = 512; c.height = 128; this.tex = new T.CanvasTexture(c); this.tex.colorSpace = T.SRGBColorSpace; this.skylt = new T.Sprite(new T.SpriteMaterial({ map: this.tex, transparent: true, depthWrite: false })); this.skylt.scale.set(1.9, .475, 1); this.skylt.renderOrder = 43; d.root.add(this.skylt);
   }
-  satt(g, text) { this.g = g; const c = this.c.getContext('2d'); c.clearRect(0, 0, 512, 128); c.textAlign = 'center'; c.lineJoin = 'round'; c.strokeStyle = 'rgba(4,18,32,.8)'; c.lineWidth = 9; for (const [s, y, f, k] of [['Ditt rekord', 40, '600 38px Barlow', '#a9dcf5'], [text, 100, 'italic 700 62px Barlow', '#ffffff']]) { c.font = f; c.fillStyle = k; c.strokeText(s, 256, y); c.fillText(s, 256, y); } this.tex.needsUpdate = true; }
+  satt(g, text, rubrik = 'Ditt rekord') { this.g = g; const c = this.c.getContext('2d'); c.clearRect(0, 0, 512, 128); c.textAlign = 'center'; c.lineJoin = 'round'; c.strokeStyle = 'rgba(4,18,32,.8)'; c.lineWidth = 9; for (const [s, y, f, k] of [[rubrik, 40, '600 38px Barlow', '#a9dcf5'], [text, 100, 'italic 700 62px Barlow', '#ffffff']]) { c.font = f; c.fillStyle = k; c.strokeText(s, 256, y); c.fillText(s, 256, y); } this.tex.needsUpdate = true; }
   // läget i varvet vid tiden ms, mjukt mellan de sparade punkterna. Är spöket snabbare än du fortsätter det in på nästa varv
   lage(k, ms) {
     const p = this.g.p, n = p.length; if (n < 3 || ms <= 0) return false; const a0 = p[0], z0 = p[n - 1]; if (ms > this.g.t + a0[0]) { ms -= this.g.t; if (hypot(a0[1] - z0[1], a0[2] - z0[2]) > 12) return false; } if (ms > this.g.t) return false;

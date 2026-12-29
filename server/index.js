@@ -10,7 +10,8 @@ async function api(q, r, url) {
   if (!topp) return svar(r, 503, { fel: 'avstängd' });
   try {
     if (url.pathname === '/api/topp' && q.method === 'GET') { const l = await topp.lista(url.searchParams); return svar(r, l ? 200 : 400, l || { fel: 'bana' }); }
-    if (url.pathname === '/api/tid' && q.method === 'POST') { const ip = String(q.headers['x-forwarded-for'] || q.socket.remoteAddress).split(',')[0]; const n = (takt.get(ip) || 0) + 1; takt.set(ip, n); if (n > 60) return svar(r, 429, { fel: 'för många' }); let b = ''; for await (const d of q) { b += d; if (b.length > 3000) return svar(r, 413, { fel: 'för stort' }); } let m; try { m = JSON.parse(b); } catch { return svar(r, 400, { fel: 'format' }); } const u = await topp.spara(m); return svar(r, u ? 200 : 400, u || { fel: 'tid' }); }
+    if (url.pathname === '/api/spoke' && q.method === 'GET') { const l = await topp.spoke(url.searchParams); return svar(r, l ? 200 : 400, l || { fel: 'bana' }); }
+    if ((url.pathname === '/api/tid' || url.pathname === '/api/spoke') && q.method === 'POST') { const sp = url.pathname === '/api/spoke'; const ip = String(q.headers['x-forwarded-for'] || q.socket.remoteAddress).split(',')[0]; const n = (takt.get(ip) || 0) + 1; takt.set(ip, n); if (n > 60) return svar(r, 429, { fel: 'för många' }); let b = ''; for await (const d of q) { b += d; if (b.length > (sp ? 200000 : 3000)) return svar(r, 413, { fel: 'för stort' }); } let m; try { m = JSON.parse(b); } catch { return svar(r, 400, { fel: 'format' }); } const u = await (sp ? topp.sparaSpoke(m) : topp.spara(m)); return svar(r, u ? 200 : 400, u || { fel: 'tid' }); }
     return svar(r, 404, { fel: 'finns inte' });
   } catch (e) { console.error('topplistan:', e.message); return svar(r, 503, { fel: 'databasen' }); }
 }
