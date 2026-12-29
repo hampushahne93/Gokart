@@ -48,7 +48,7 @@ export class Room {
       case 'varv': if (this.phase === 'race' && p.tid == null && !p.dnf && !this.vanta && Number.isInteger(m.v) && m.v === p.v + 1 && fin(m.tid / 1e4)) { const t = this.now() - this.go, tid = Math.abs(t - m.tid) < 2500 ? m.tid : t; if (tid - p.lt < this.K.len / (this.set.kl === 2 ? 85 : 45) * 1000 || p.prog < m.v * this.K.n - this.K.n * .12) return; this.varv(p, m.v, tid); } return;
       case 'redo': if (m.nr === this.nr && this.phase === 'race') { p.redo = true; if (this.vanta) this.klart(); } return;
       case 'start': if (host && idle) this.begin(); return;
-      case 'set': if (host && idle) { const S = this.set; if (BANA[m.bana]) { S.bana = m.bana; if (m.varv == null) S.varv = BANA[m.bana].varv; if (m.kl == null) { if (S.kl < 2) S.kl = BANA[m.bana].race; } } for (const [k, a, b] of [['kl', 0, 2], ['varv', 1, 30], ['rev', 0, 1], ['niva', 0, 2]]) if (Number.isInteger(m[k]) && m[k] >= a && m[k] <= b) S[k] = m[k]; this.sync(); } return;
+      case 'set': if (host && idle) { const S = this.set; if (BANA[m.bana]) { S.bana = m.bana; if (m.varv == null) S.varv = BANA[m.bana].varv; if (m.kl == null) {} } for (const [k, a, b] of [['kl', 0, 2], ['varv', 1, 30], ['rev', 0, 1], ['niva', 0, 2]]) if (Number.isInteger(m[k]) && m[k] >= a && m[k] <= b) S[k] = m[k]; this.sync(); } return;
       case 'lobby': if (host) { this.after('end'); this.after('redo'); this.phase = 'lobby'; this.vanta = false; this.pl = this.pl.filter(q => q.ws || q.bot); for (const q of this.pl) q.k = null; this.sync(); } return;
       case 'slut': if (host && this.phase === 'race' && this.slut) this.end(); return;
       case 'bot': if (host && idle) { this.addBot(Math.min(11, Math.max(1, m.n | 0))); this.sync(); } return;
