@@ -14,3 +14,13 @@ Koden ligger i `src/`. Kör `npm run bundle` efter ändringar och `npm test` fö
 
 Kartdata: © OpenStreetMaps bidragsgivare (ODbL). Höjddata: Terrain Tiles på AWS. Figurer: Microsoft Rocketbox (MIT, se LICENS-Rocketbox.txt). Träd: EZ-Tree (MIT).
 Hemgjort spel utan koppling till banorna eller klubbarna.
+
+## Topplista
+
+Snabbaste varvet och snabbaste tre varven i rad sparas för varje bana i en Postgres-databas, till exempel Neon. Lägg databasens adress i miljövariabeln `DATABASE_URL` på Render. Tabellen skapas av sig själv. Utan variabeln fungerar spelet som vanligt men utan topplista.
+
+`TEST_DATABASE_URL=postgres://... npm test` provar även topplistan.
+
+## Regler
+
+Den som genar över gräset får först en varning, sedan gul flagg och tredje gången svart flagg, då motorn stängs av i tre sekunder. Därefter börjar räkningen om. Ett varv där man genat räknas inte på topplistan.
