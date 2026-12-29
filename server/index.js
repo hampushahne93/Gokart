@@ -4,7 +4,7 @@ const PUB = path.join(path.dirname(fileURLToPath(import.meta.url)), '../public')
 const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.hdr': 'application/octet-stream' };
 const cache = new Map(), KART = Object.fromEntries([...new Set(BANOR.map(b => b.karta))].map(k => [k, JSON.parse(fs.readFileSync(path.join(PUB, 'bana', k + '.json')))])), hamta = async k => KART[k];
 function load(f) { const st = fs.statSync(f); let c = cache.get(f); if (c && c.m === st.mtimeMs) return c; const raw = fs.readFileSync(f), ext = path.extname(f); c = { m: st.mtimeMs, raw, type: TYPE[ext] || 'application/octet-stream', tag: `"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"` }; if (['.html', '.js', '.css', '.svg', '.glb', '.json', '.hdr'].includes(ext)) c.gz = zlib.gzipSync(raw); cache.set(f, c); return c; }
-const topp = topplista(process.env.DATABASE_URL, KART); if (!topp) console.log('Topplistan är avstängd, DATABASE_URL saknas');
+let topp = null; topplista(process.env.DATABASE_URL, KART).then(t => { topp = t; });
 const svar = (r, kod, o) => { r.writeHead(kod, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }); r.end(JSON.stringify(o)); }, takt = new Map(); setInterval(() => takt.clear(), 60000).unref();
 async function api(q, r, url) {
   if (!topp) return svar(r, 503, { fel: 'avstängd' });

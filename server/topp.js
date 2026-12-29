@@ -1,9 +1,17 @@
 // Topplistan: snabbaste varvet och snabbaste tre varven i rad på varje bana. Sparas i Neon när DATABASE_URL finns, annars är listan avstängd
-import pg from 'pg'; import { BANOR, Karta } from '../src/karta.js'; import { BIL, rensa } from '../src/bilar.js';
-export function topplista(url, kartor) {
-  if (!url) return null; const pool = new pg.Pool({ connectionString: url, max: 3, connectionTimeoutMillis: 10000, idleTimeoutMillis: 30000 }); pool.on('error', e => console.error('databasen:', e.message));
+import { BANOR, Karta } from '../src/karta.js'; import { BIL, rensa } from '../src/bilar.js';
+// adressen kan vara inklistrad med citattecken eller hela psql-kommandot. Går den inte att läsa blir listan avstängd
+export function adress(s) { const m = String(s || '').match(/postgres(?:ql)?:\/\/[^\s'"]+/); if (!m) return null; try { const u = new URL(m[0]); decodeURIComponent(u.username + u.password); return u.hostname && u.pathname.length > 1 ? m[0] : null; } catch { return null; } }
+// inget fel här får stoppa spelet från att starta
+export async function topplista(ra, kartor) {
+  if (!ra) { console.log('Topplistan är avstängd: DATABASE_URL saknas'); return null; } const url = adress(ra); if (!url) { console.error('Topplistan är avstängd: DATABASE_URL är ingen giltig Postgres-adress'); return null; }
+  let pg; try { pg = (await import('pg')).default; } catch { console.error('Topplistan är avstängd: paketet pg är inte installerat. Build Command ska vara npm install'); return null; }
+  try { return starta(pg, url, kartor); } catch (e) { console.error('Topplistan är avstängd:', e.message); return null; }
+}
+function starta(pg, url, kartor) {
+  const pool = new pg.Pool({ connectionString: url, max: 3, connectionTimeoutMillis: 10000, idleTimeoutMillis: 30000 }); pool.on('error', e => console.error('databasen:', e.message));
   const langd = Object.fromEntries(BANOR.map(b => [b.id, new Karta(kartor[b.karta], b.id, 0).len])); let klar = null;
-  const redo = () => klar ??= pool.query(`create table if not exists gokart_tider (id bigserial primary key, bana text not null, rev smallint not null, typ smallint not null, nyckel text not null, namn text not null, grupp smallint not null, fordon text not null, hk int, drv smallint, ms int not null, nar timestamptz not null default now(), unique (bana, rev, typ, nyckel, fordon)); create index if not exists gokart_tider_topp on gokart_tider (bana, rev, typ, ms)`).catch(e => { klar = null; throw e; });
+  const redo = () => klar ??= (async () => pool.query(`create table if not exists gokart_tider (id bigserial primary key, bana text not null, rev smallint not null, typ smallint not null, nyckel text not null, namn text not null, grupp smallint not null, fordon text not null, hk int, drv smallint, ms int not null, nar timestamptz not null default now(), unique (bana, rev, typ, nyckel, fordon)); create index if not exists gokart_tider_topp on gokart_tider (bana, rev, typ, ms)`))().catch(e => { klar = null; throw e; });
   redo().catch(e => console.error('databasen:', e.message));
   const plats = async (b, rev, typ, ms, nyckel) => (await pool.query('select count(distinct nyckel)::int + 1 as p from gokart_tider where bana=$1 and rev=$2 and typ=$3 and ms<$4 and nyckel<>$5', [b, rev, typ, ms, nyckel])).rows[0].p;
   return {
