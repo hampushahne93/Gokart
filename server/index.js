@@ -17,7 +17,7 @@ wss.on('connection', ws => {
   ws.on('message', d => {
     if (Date.now() - t0 > 5000) { t0 = Date.now(); n = 0; } if (++n > 600) return ws.close(); let m; try { m = JSON.parse(d); } catch { return; } if (!m || typeof m !== 'object') return; if (m.t === 'ping') return ws.send('{"t":"pong"}');
     if (m.t === 'create' || m.t === 'join') {
-      if (ws.room) ws.room.handle(ws.player, { t: 'leave' }); const who = { name: String(m.name || '').replace(/\s+/g, ' ').trim().slice(0, 14) || 'Spelare', color: m.color, hj: m.hj, num: m.num, token: typeof m.token === 'string' ? m.token : null }; let room;
+      if (ws.room) ws.room.handle(ws.player, { t: 'leave' }); const who = { name: String(m.name || '').replace(/\s+/g, ' ').trim().slice(0, 14) || 'Spelare', color: m.color, hj: m.hj, num: m.num, bil: m.bil && typeof m.bil === 'object' ? m.bil : null, token: typeof m.token === 'string' ? m.token : null }; let room;
       if (m.t === 'create') { if (rooms.size > 300) return err('Servern är full just nu. Försök igen om en stund.'); room = new Room(newCode(), hamta, r => rooms.delete(r.code)); rooms.set(room.code, room); }
       else { room = rooms.get(String(m.code || '').toUpperCase().trim()); if (!room) return err('Det racet finns inte längre. Be om en ny länk eller starta ett eget.', 'noroom'); }
       if (!room.join(ws, who)) err('Racet är fullt, det går att vara tolv.', 'full'); return;
