@@ -1,4 +1,5 @@
 // Banorna: höjder, mittlinje, bredd och hinder. Används både på servern och i webbläsaren.
+import EGNA from './egna.json' with { type: 'json' };
 export const BANOR = [
   { id: 'gelk', karta: 'gel', namn: 'Gelleråsen', sub: 'Kartingbanan', ort: 'Karlskoga', langd: 1257, varv: 5, race: 1, om: 'Sveriges längsta tävlingsbana för karting, med Prinskurvan.', kurvor: [[372, 'Hårnålen'], [455, 'Stora hårnålen'], [585, 'Esset'], [805, 'Prinskurvan'], [955, 'Ljungdahls'], [1080, 'Depåkurvan']] },
   { id: 'ore', karta: 'ore', namn: 'Örebro', sub: 'Örebro Motorstadion', ort: 'Örebro', langd: 720, varv: 6, race: 0, om: 'Kort, tajt och teknisk. Hårnålarna kommer slag i slag.', kurvor: [] },
@@ -10,7 +11,8 @@ export const BANOR = [
   { id: 'rud', karta: 'rud', namn: 'Rudskogen', sub: 'Stora banan', ort: 'Rakkestad', langd: 3254, varv: 3, race: 1, bil: 1, om: 'Norges stora racerbana. Fjorton kurvor och runt 40 meters höjdskillnad.', kurvor: [] },
   { id: 'rudk', karta: 'rud', namn: 'Rudskogen', sub: 'Gokartbanan', ort: 'Rakkestad', langd: 1191, varv: 5, race: 1, om: 'Kartingbanan mitt på området, med långa svepande kurvor.', kurvor: [] },
   { id: 'lin', karta: 'lin', namn: 'Linköping', sub: 'Racerbanan, Sviestad', ort: 'Linköping', langd: 2140, varv: 4, race: 1, bil: 1, om: 'Linköpings Motorstadion. En lång raka och ett tvärt esse.', kurvor: [] },
-  { id: 'link', karta: 'lin', namn: 'Linköping', sub: 'Gokartbanan, Sviestad', ort: 'Linköping', langd: 983, varv: 5, race: 0, om: 'Kartbanan innanför racerbanan. Tät och rytmisk.', kurvor: [] }
+  { id: 'link', karta: 'lin', namn: 'Linköping', sub: 'Gokartbanan, Sviestad', ort: 'Linköping', langd: 983, varv: 5, race: 0, om: 'Kartbanan innanför racerbanan. Tät och rytmisk.', kurvor: [] },
+  ...EGNA // ritade i banbyggaren
 ];
 export const BANA = Object.fromEntries(BANOR.map(b => [b.id, b]));
 const { hypot, min, max, floor, abs, round, sqrt } = Math, cl = (v, a, b) => v < a ? a : v > b ? b : v;

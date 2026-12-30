@@ -24,3 +24,7 @@ Snabbaste varvet och snabbaste tre varven i rad sparas för varje bana i en Post
 ## Regler
 
 Den som genar över gräset får först en varning, sedan gul flagg och tredje gången svart flagg, då motorn stängs av i tre sekunder. Därefter börjar räkningen om. Ett varv där man genat räknas inte på topplistan.
+
+## Egna banor
+
+Banor ritade i Banbyggaren (`tools/editor`) läggs in med `node tools/editor/lagg.mjs ritning.json id "Beskrivning"` och sedan `node tools/kontur.mjs && node tools/bygg.mjs`.
