@@ -1,1 +1,15 @@
-[]
+[
+ {
+  "id": "special",
+  "karta": "special",
+  "namn": "Wolt Special",
+  "sub": "Egen bana",
+  "ort": "Egen bana",
+  "langd": 429,
+  "varv": 5,
+  "race": 1,
+  "om": "Kort och tajt mellan husen. Tio kurvor på 429 meter.",
+  "egen": 1,
+  "kurvor": []
+ }
+]
