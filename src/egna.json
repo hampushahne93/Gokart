@@ -1,15 +1,1 @@
-[
- {
-  "id": "wolt",
-  "karta": "wolt",
-  "namn": "WOLT TRACK",
-  "sub": "Egen bana",
-  "ort": "Egen bana",
-  "langd": 1218,
-  "varv": 7,
-  "race": 1,
-  "om": "Ritad i Banbyggaren. Fart, svepande kurvor och en lång startraka.",
-  "egen": 1,
-  "kurvor": []
- }
-]
+[]
