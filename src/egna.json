@@ -24,5 +24,18 @@
   "om": "Tolv kurvor tätt inpå varandra, med däck på insidan. Du behöver lite tur.",
   "egen": 1,
   "kurvor": []
+ },
+ {
+  "id": "banken",
+  "karta": "banken",
+  "namn": "Banken",
+  "sub": "Egen bana",
+  "ort": "Egen bana",
+  "langd": 899,
+  "varv": 5,
+  "race": 1,
+  "om": "Bankade kurvor, kullar och egna kerbs.",
+  "egen": 1,
+  "kurvor": []
  }
 ]

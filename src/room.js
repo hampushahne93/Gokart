@@ -28,7 +28,7 @@ export class Room {
     this.go = this.now() + 14000; this.vanta = true; this.after('redo', 25000, () => this.klart(true)); this.sync(); this.klart();
   }
   // alla har laddat banan: släck lamporna snart
-  klart(force) { if (!this.vanta || this.phase !== 'race') return; if (force || this.pl.every(p => p.redo || !p.ws)) { this.vanta = false; this.after('redo'); this.go = this.now() + (this.snabb ? 1300 : 6200 + Math.random() * 900); this.sync(); } }
+  klart(force) { if (!this.vanta || this.phase !== 'race') return; if (force || this.pl.every(p => p.redo || !p.ws)) { this.vanta = false; this.after('redo'); this.go = this.now() + (this.snabb ? this.snabb === true ? 1300 : this.snabb : 6200 + Math.random() * 900); this.sync(); } }
   mal(p, t) { p.tid = t; this.check(); this.sync(); }
   check() { if (this.phase !== 'race') return; const l = this.pl.filter(p => p.ws || p.bot), kv = l.filter(p => p.tid == null && !p.dnf); if (!l.length) return; const folk = kv.filter(p => !p.bot);
     if (!kv.length || !folk.length && !this.pl.every(p => p.bot)) { if (!this.slut || this.slut > this.now() + 9000) { this.slut = this.now() + (kv.length ? 9000 : 3500); this.after('end', this.slut - this.now(), () => this.end()); } } else if (!this.slut && l.some(p => p.tid != null && !p.bot || p.bot && p.tid != null)) { const f = Math.min(...l.filter(p => p.tid != null).map(p => p.tid)); this.slut = this.now() + Math.max(40000, f / this.set.varv * 1.6); this.after('end', this.slut - this.now(), () => this.end()); } }
@@ -48,7 +48,7 @@ export class Room {
       case 'varv': if (this.phase === 'race' && p.tid == null && !p.dnf && !this.vanta && Number.isInteger(m.v) && m.v === p.v + 1 && fin(m.tid / 1e4)) { const t = this.now() - this.go, tid = Math.abs(t - m.tid) < 2500 ? m.tid : t; if (tid - p.lt < this.K.len / (this.set.kl === 2 ? 85 : 45) * 1000 || p.prog < m.v * this.K.n - this.K.n * .12) return; this.varv(p, m.v, tid, m.gen === 1); } return;
       case 'redo': if (m.nr === this.nr && this.phase === 'race') { p.redo = true; if (this.vanta) this.klart(); } return;
       case 'start': if (host && idle) this.begin(); return;
-      case 'set': if (host && idle) { const S = this.set; if (BANA[m.bana]) { S.bana = m.bana; if (m.varv == null) S.varv = BANA[m.bana].varv; if (m.kl == null) {} } for (const [k, a, b] of [['kl', 0, 2], ['varv', 1, 30], ['rev', 0, 1], ['niva', 0, 2]]) if (Number.isInteger(m[k]) && m[k] >= a && m[k] <= b) S[k] = m[k]; this.sync(); } return;
+      case 'set': if (host && idle) { const S = this.set; if (BANA[m.bana]) { S.bana = m.bana; if (m.varv == null) S.varv = BANA[m.bana].varv; if (m.kl == null) {} } for (const [k, a, b] of [['kl', 0, 2], ['varv', 1, this.local ? 999 : 30], ['rev', 0, 1], ['niva', 0, 2]]) if (Number.isInteger(m[k]) && m[k] >= a && m[k] <= b) S[k] = m[k]; this.sync(); } return;
       case 'lobby': if (host) { this.after('end'); this.after('redo'); this.phase = 'lobby'; this.vanta = false; this.pl = this.pl.filter(q => q.ws || q.bot); for (const q of this.pl) q.k = null; this.sync(); } return;
       case 'slut': if (host && this.phase === 'race' && this.slut) this.end(); return;
       case 'bot': if (host && idle) { this.addBot(Math.min(11, Math.max(1, m.n | 0))); this.sync(); } return;

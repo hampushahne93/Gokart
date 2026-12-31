@@ -20,6 +20,7 @@
     <div class="f">Kartens och dräktens färg<div class="farg" id="fk"></div></div>
     <div class="f">Hjälm<div class="farg" id="fh"></div></div>
     <button id="bsolo" class="go">Kör själv eller mot bottar</button>
+    <button id="bta">Time attack</button>
     <button id="bonline">Skapa race online</button>
     <button id="btopp">Topplista</button>
     <form id="fjoin"><input id="code" maxlength="5" placeholder="Kod från en polare" aria-label="Kod" autocomplete="off"><button>Gå med</button></form>
@@ -30,6 +31,7 @@
     <div id="inv"><span>Bjud in polarna</span><b id="lcode"></b><button id="bcopy">Kopiera länk</button></div>
     <div id="banor"></div>
     <p id="bom"></p>
+    <p id="tatips" class="tips" hidden>Ensam mot klockan. Du kommer rullande och tar över 60 meter före startlinjen. Kör hur många varv du vill och jaga spöket.</p>
     <div class="f">Fordon<div class="seg" id="skl"></div></div>
     <button id="lgar" class="garknapp" hidden><img id="limg" alt="" width="112" height="60"><span><small id="ltxt2"></small><b id="lnamn"></b></span></button>
     <div class="rad"><div class="f">Varv<div class="steg" id="svarv"><button data-d="-1" aria-label="Färre varv">−</button><b></b><button data-d="1" aria-label="Fler varv">+</button></div></div><div class="f">Bottar<div class="steg" id="sbot"><button data-d="-1" aria-label="Färre bottar">−</button><b></b><button data-d="1" aria-label="Fler bottar">+</button></div></div></div>
@@ -41,7 +43,7 @@
 </section>
 <div id="hud" hidden>
   <div id="pos"><b id="hp"></b><span id="hn"></span></div>
-  <div id="tid"><div id="hv"></div><div id="ht">0:00.0</div><div id="hb"></div></div>
+  <div id="tid"><div id="hv"></div><div id="ht">0:00.0</div><div id="hd" hidden></div><div id="hb"></div></div>
   <ol id="lista"></ol>
   <canvas id="karta" width="300" height="300"></canvas>
   <div id="matare"><svg viewBox="0 0 200 120" aria-hidden="true"><path class="s0" d="M20 110A80 80 0 0 1 180 110"/><path class="s1" id="ma" d="M20 110A80 80 0 0 1 180 110"/></svg><b id="mf">0</b><span>km/h</span><em id="mg" hidden></em></div>
@@ -49,7 +51,7 @@
   <button id="hprov">Till ritningen</button>
   <div id="regel" role="alert" hidden><i aria-hidden="true"></i><div><b id="rt"></b><span id="rb"></span></div><strong id="rn" hidden></strong></div>
   <div id="stor" role="status"></div><div id="flik"></div><div id="kurva"></div>
-  <div id="knappar"><button id="kpaus" aria-label="Meny">Meny</button><button id="kkam" aria-label="Byt kamera">Kamera</button><button id="hinst">Inställningar</button><button id="hhel" class="hel" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ut" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="in" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div>
+  <div id="knappar"><button id="kpaus" aria-label="Meny">Meny</button><button id="hom" hidden>Börja om</button><button id="kkam" aria-label="Byt kamera">Kamera</button><button id="hinst">Inställningar</button><button id="hhel" class="hel" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ut" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="in" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div>
   <form id="chat"><div id="cl"></div><input id="ci" maxlength="140" placeholder="Skriv till de andra" aria-label="Chatta" autocomplete="off"></form>
   <div id="touch" hidden><div id="tst"><button data-k="v" aria-label="Sväng vänster"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><button data-k="h" aria-label="Sväng höger"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div><div id="tga"><button data-k="hb" id="thb" hidden>Hand&shy;broms</button><button data-k="b">Broms</button><button data-k="g">Gas</button></div></div>
 </div>
