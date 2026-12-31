@@ -1,7 +1,7 @@
 // Datorförare: följer den snabbaste linjen, bromsar i tid och letar luckor
 const { abs, min, max, sqrt, hypot, sin, cos, atan2, atan, PI, round, sign } = Math, cl = (v, a, b) => v < a ? a : v > b ? b : v, wr = a => { a = (a + PI) % (2 * PI); return a < 0 ? a + PI : a - PI; };
 export const NIVA = ['Lätt', 'Medel', 'Svår'];
-export function fartprofil(K, C, m) { const n = K.n, v = new Float32Array(n), st = K.len / n; for (let i = 0; i < n; i++) { let k = 0; for (let q = -1; q <= 1; q++) k = max(k, abs(K.lk[(i + q + n) % n])); v[i] = min(C.topp, sqrt(C.mu * 9.81 * m / max(k, 1e-4))); } for (let p = 0; p < 2; p++) for (let i = n - 1; i >= 0; i--) { const b = v[(i + 1) % n]; v[i] = min(v[i], sqrt(b * b + 2 * C.brk * .72 * st)); } return v; }
+export function fartprofil(K, C, m) { const n = K.n, v = new Float32Array(n), st = K.len / n; for (let i = 0; i < n; i++) { let k = 0; for (let q = -1; q <= 1; q++) k = max(k, abs(K.lk[(i + q + n) % n])); const d = K.b ? -K.b[i] * Math.sign(K.lk[i]) : 0; v[i] = min(C.topp, sqrt(max(2, C.mu * 9.81 * m * (1 + max(0, d) * .8) + 9.81 * d) / max(k, 1e-4))); } for (let p = 0; p < 2; p++) for (let i = n - 1; i >= 0; i--) { const b = v[(i + 1) % n]; v[i] = min(v[i], sqrt(b * b + 2 * C.brk * .72 * st)); } return v; }
 export class Bot {
   constructor(k, K, lv, seed) { this.k = k; this.K = K; const r = this.r = (() => { let s = seed || 1; return () => (s = s * 16807 % 2147483647) / 2147483647; })(); r(); this.lv = lv; this.f = [.70, .825, .93][lv] + (r() - .5) * .05; this.v = fartprofil(K, k.kl, .92); this.off = 0; this.mal = (r() - .5) * 1.2; this.t = r() * 9; this.fast = 0; this.inp = { st: 0, gas: 0, br: 0, analog: 1 }; this.miss = 0; this.bil = !!k.kl.bil; this.bred = this.bil ? 2.15 : 1.75; }
   kor(dt, alla) {

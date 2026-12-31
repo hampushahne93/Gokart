@@ -28,7 +28,7 @@ export class Room {
     this.go = this.now() + 14000; this.vanta = true; this.after('redo', 25000, () => this.klart(true)); this.sync(); this.klart();
   }
   // alla har laddat banan: släck lamporna snart
-  klart(force) { if (!this.vanta || this.phase !== 'race') return; if (force || this.pl.every(p => p.redo || !p.ws)) { this.vanta = false; this.after('redo'); this.go = this.now() + 6200 + Math.random() * 900; this.sync(); } }
+  klart(force) { if (!this.vanta || this.phase !== 'race') return; if (force || this.pl.every(p => p.redo || !p.ws)) { this.vanta = false; this.after('redo'); this.go = this.now() + (this.snabb ? 1300 : 6200 + Math.random() * 900); this.sync(); } }
   mal(p, t) { p.tid = t; this.check(); this.sync(); }
   check() { if (this.phase !== 'race') return; const l = this.pl.filter(p => p.ws || p.bot), kv = l.filter(p => p.tid == null && !p.dnf); if (!l.length) return; const folk = kv.filter(p => !p.bot);
     if (!kv.length || !folk.length && !this.pl.every(p => p.bot)) { if (!this.slut || this.slut > this.now() + 9000) { this.slut = this.now() + (kv.length ? 9000 : 3500); this.after('end', this.slut - this.now(), () => this.end()); } } else if (!this.slut && l.some(p => p.tid != null && !p.bot || p.bot && p.tid != null)) { const f = Math.min(...l.filter(p => p.tid != null).map(p => p.tid)); this.slut = this.now() + Math.max(40000, f / this.set.varv * 1.6); this.after('end', this.slut - this.now(), () => this.end()); } }

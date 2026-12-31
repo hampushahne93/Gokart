@@ -22,6 +22,8 @@ export class Karta {
     this.id = id; this.karta = BANA[id].karta; this.rev = !!rev; [this.x0, , this.W, this.H] = j.ext; this.z0 = -(j.ext[1] + j.ext[3]); this.q = j.q; this.nx = j.nx; this.ny = j.ny; this.h = Float32Array.from(j.h, v => v / 100); this.j = j;
     let p = j.spar[id].p; this.n = p.length / 4; const n = this.n; this.x = new Float32Array(n); this.z = new Float32Array(n); this.w = new Float32Array(n); this.o = new Float32Array(n);
     for (let i = 0; i < n; i++) { const k = rev ? (n - i) % n : i; this.x[i] = p[k * 4]; this.z[i] = -p[k * 4 + 1]; this.w[i] = p[k * 4 + 2]; this.o[i] = rev ? -p[k * 4 + 3] : p[k * 4 + 3]; }
+    // egna banor kan ha doserade kurvor (lutning tvärs banan, + = vänstersidan högre) och egna kerbar
+    const sp = j.spar[id]; if (sp.b) { this.b = new Float32Array(n); for (let i = 0; i < n; i++) this.b[i] = rev ? -sp.b[(n - i) % n] : sp.b[i]; } if (sp.kl) this.egna = [sp.kl, sp.kr].map(R => { const S = new Uint8Array(n); for (const [a, l] of R) for (let q = 0; q < l; q++) { const i = (a + q) % n; S[rev ? (n - i) % n : i] = 1; } return S; }); if (this.egna && rev) this.egna.reverse();
     this.tx = new Float32Array(n); this.tz = new Float32Array(n); this.s = new Float32Array(n + 1); this.k = new Float32Array(n);
     for (let i = 0; i < n; i++) { const a = (i + n - 1) % n, b = (i + 1) % n, dx = this.x[b] - this.x[a], dz = this.z[b] - this.z[a], l = hypot(dx, dz); this.tx[i] = dx / l; this.tz[i] = dz / l; this.s[i + 1] = this.s[i] + hypot(this.x[b] - this.x[i], this.z[b] - this.z[i]); } this.len = this.s[n];
     for (let i = 0; i < n; i++) { const a = (i + n - 2) % n, b = (i + 2) % n; this.k[i] = (this.tz[a] * this.tx[b] - this.tx[a] * this.tz[b]) / (this.len / n * 4); }
@@ -34,11 +36,13 @@ export class Karta {
     const u = cl((x - this.x0) / this.q, 0, this.nx - 1.001), v = cl((z - this.z0) / this.q, 0, this.ny - 1.001), i = floor(u), j = floor(v), f = u - i, g = v - j, nx = this.nx, ny = this.ny, h = this.h; const w = t => { const a = t * t, b = a * t; return [(1 - 3 * t + 3 * a - b) / 6, (4 - 6 * a + 3 * b) / 6, (1 + 3 * t + 3 * a - 3 * b) / 6, b / 6]; }, a = w(f), b = w(g); let s = 0;
     for (let q = 0; q < 4; q++) { const r = cl(j - 1 + q, 0, ny - 1) * nx; for (let p = 0; p < 4; p++) s += b[q] * a[p] * h[r + cl(i - 1 + p, 0, nx - 1)]; } return s;
   }
+  // doserad kurva: tyngdkraften åt vänster för den som står i läget q
+  dosera(q) { const s = Math.sin(q.yaw), c = Math.cos(q.yaw), d = (this.height(q.x + c, q.z - s) - this.height(q.x - c, q.z + s)) / 2; return -9.81 * d / sqrt(1 + d * d); }
   // närmaste punkt på banan nära senaste läget: { i, f, lat }
   near(x, z, i0, win = 10) { const n = this.n; let b = i0, bd = 1e9; if (i0 == null) { b = 0; for (let i = 0; i < n; i++) { const d = (this.x[i] - x) ** 2 + (this.z[i] - z) ** 2; if (d < bd) { bd = d; b = i; } } } else for (let q = -win; q <= win; q++) { const i = (i0 + q + n) % n, d = (this.x[i] - x) ** 2 + (this.z[i] - z) ** 2; if (d < bd) { bd = d; b = i; } }
     const dx = x - this.x[b], dz = z - this.z[b]; return { i: b, f: dx * this.tx[b] + dz * this.tz[b], lat: dx * this.tz[b] - dz * this.tx[b], d: sqrt(bd) }; }
   // kerbar: insidan i kurvorna och ut på raksträckan
-  kerb() { const n = this.n, L = new Uint8Array(n), R = new Uint8Array(n), st = this.len / n; for (let i = 0; i < n; i++) { const k = this.k[i]; if (abs(k) > .022) { (k > 0 ? L : R)[i] = 1; } } const ut = []; for (let i = 0; i < n; i++) { const a = this.k[i], b = this.k[(i + 1) % n]; if (abs(a) > .02 && abs(b) <= .02) for (let q = 1; q < 14 / st; q++) (a > 0 ? R : L)[(i + q) % n] = 1; }
+  kerb() { if (this.egna) return [this.kL, this.kR] = this.egna; const n = this.n, L = new Uint8Array(n), R = new Uint8Array(n), st = this.len / n; for (let i = 0; i < n; i++) { const k = this.k[i]; if (abs(k) > .022) { (k > 0 ? L : R)[i] = 1; } } const ut = []; for (let i = 0; i < n; i++) { const a = this.k[i], b = this.k[(i + 1) % n]; if (abs(a) > .02 && abs(b) <= .02) for (let q = 1; q < 14 / st; q++) (a > 0 ? R : L)[(i + q) % n] = 1; }
     for (const S of [L, R]) { const r = []; let s = 0; while (s < n && S[s]) s++; for (let q = 0; q < n; q++) { const i = (s + q) % n; if (!S[i]) continue; const c = [i]; while (S[(i + c.length) % n] && c.length < n) c.push((i + c.length) % n); q += c.length; if (c.length * st < 7) for (const e of c) S[e] = 0; } } this.kL = L; this.kR = R; return [L, R]; }
   bygg(j) {
     const S = []; this.rac = []; this.dack = []; this.hus = j.hus.map(h => { const r = []; for (let i = 0; i < h.length; i += 2) r.push([h[i], -h[i + 1]]); return r; }); const fri = (x, z, m) => { const q = this.near(x, z); return q.d > this.w[q.i] / 2 + m; };

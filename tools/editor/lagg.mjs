@@ -1,6 +1,6 @@
 // Lägger in en ritning från banbyggaren i spelet: node tools/editor/lagg.mjs ritning.json id "Beskrivning"
 import fs from 'fs'; import { execFileSync } from 'child_process'; import { tillBana, steglinje, husform } from './bana.js';
 const [, , fil, id, om = 'Egen bana, ritad i Banbyggaren.'] = process.argv; if (!/^[a-z0-9]{3,8}$/.test(id || '')) throw new Error('id: 3–8 små bokstäver'); const D = JSON.parse(fs.readFileSync(fil));
-const j = tillBana(D, id), langd = Math.round(j.langd); delete j.langd; fs.writeFileSync(`public/bana/${id}.json`, JSON.stringify(j)); fs.writeFileSync(`tools/editor/banor/${id}.json`, JSON.stringify(D));
+const j = tillBana(D, id), langd = Math.round(j.langd); delete j.langd; delete j.u; fs.writeFileSync(`public/bana/${id}.json`, JSON.stringify(j)); fs.writeFileSync(`tools/editor/banor/${id}.json`, JSON.stringify(D));
 fs.writeFileSync('/tmp/mask.json', JSON.stringify({ id, ext: j.ext, P: steglinje(D).P, trad: D.trad, grus: D.grus, hus: D.hus.map(husform) })); execFileSync('python3', ['tools/editor/mask.py', '/tmp/mask.json'], { stdio: 'inherit' });
 const E = JSON.parse(fs.readFileSync('src/egna.json')), b = { id, karta: id, namn: D.namn.trim(), sub: 'Egen bana', ort: 'Egen bana', langd, varv: D.varv, race: D.kl ? 1 : 0, ...(D.kl === 2 ? { bil: 1 } : {}), om, egen: 1, kurvor: [] }, i = E.findIndex(q => q.id === id); i < 0 ? E.push(b) : E[i] = b; fs.writeFileSync('src/egna.json', JSON.stringify(E, null, 1)); console.log(b);
