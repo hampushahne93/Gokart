@@ -11,5 +11,18 @@
   "om": "Kort och tajt mellan husen. Tio kurvor på 429 meter.",
   "egen": 1,
   "kurvor": []
+ },
+ {
+  "id": "lycka",
+  "karta": "lycka",
+  "namn": "Lycka till",
+  "sub": "Egen bana",
+  "ort": "Egen bana",
+  "langd": 645,
+  "varv": 5,
+  "race": 1,
+  "om": "Tolv kurvor tätt inpå varandra, med däck på insidan. Du behöver lite tur.",
+  "egen": 1,
+  "kurvor": []
  }
 ]
