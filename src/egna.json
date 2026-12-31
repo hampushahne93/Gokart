@@ -37,5 +37,18 @@
   "om": "Bankade kurvor, kullar och egna kerbs.",
   "egen": 1,
   "kurvor": []
+ },
+ {
+  "id": "zigga",
+  "karta": "zigga",
+  "namn": "Ziggizagga",
+  "sub": "Egen bana",
+  "ort": "Egen bana",
+  "langd": 499,
+  "varv": 5,
+  "race": 1,
+  "om": "Vänster, höger, vänster, höger. Bankade kurvor mellan däckväggar.",
+  "egen": 1,
+  "kurvor": []
  }
 ]
